@@ -33,9 +33,13 @@ public struct Pokémon: Sendable {
 
     self.init(pokédexNumber: pokédexNumber, name: name)
   }
+
+  static func find(pokédexNumber: PokédexNumber) -> Self {
+    allPokémon[pokédexNumber.rawValue - 1]
+  }
 }
 
-public let allPokémon: [Pokémon] = [
+let allPokémon: [Pokémon] = [
   generationOnePokémon,
   generationTwoPokémon,
   generationThreePokémon,
