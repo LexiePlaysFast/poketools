@@ -256,6 +256,9 @@ namespace PokémonConquestPasswordGenerator
                 else
                     throw new InvalidPasswordException("Password mode not valid.");
             }
+
+
+
             public string GetPassword(PasswordRegion Region)
             {
                 // Load correct region-specific password characters and scramble patterns
@@ -311,7 +314,7 @@ namespace PokémonConquestPasswordGenerator
                         for (int n = 0, m; n < 2; n++)
                             for (m = 0; m < 3; m++)
                             {
-                                PassBytes[n * 4 + m] = (byte)(ShuffleBytes[n * 3 + m] % 0x42);
+                                PassBytes[n * 4 + m]  = (byte) (ShuffleBytes[n * 3 + m] % 0x42);
                                 PassBytes[n * 4 + 3] |= (byte)((ShuffleBytes[n * 3 + m] / 0x42) << (2 * m));
 
                                 // Japanese passwords don't have a primary checksum!
@@ -320,15 +323,22 @@ namespace PokémonConquestPasswordGenerator
                     case PasswordRegion.NorthAmerica:
                         for (int n = 0; n < 2; n++)
                         {
-                            PassBytes[n * 5] = (byte)(ShuffleBytes[n * 3] % 0x39);
-                            PassBytes[n * 5 + 3] |= (byte)(ShuffleBytes[n * 3] / 0x39);
-                            PassBytes[n * 5 + 1] = (byte)(ShuffleBytes[n * 3 + 1] % 0x39);
+                            PassBytes[n * 5 + 0]  = (byte) (ShuffleBytes[n * 3 + 0] % 0x39);
+                            PassBytes[n * 5 + 3] |= (byte) (ShuffleBytes[n * 3 + 0] / 0x39);
+                            PassBytes[n * 5 + 1]  = (byte) (ShuffleBytes[n * 3 + 1] % 0x39);
                             PassBytes[n * 5 + 3] |= (byte)((ShuffleBytes[n * 3 + 1] / 0x39) << 3);
-                            PassBytes[n * 5 + 2] = (byte)(ShuffleBytes[n * 3 + 2] % 0x39);
-                            PassBytes[n * 5 + 4] |= (byte)(ShuffleBytes[n * 3 + 2] / 0x39);
+                            PassBytes[n * 5 + 2]  = (byte) (ShuffleBytes[n * 3 + 2] % 0x39);
+                            PassBytes[n * 5 + 4] |= (byte) (ShuffleBytes[n * 3 + 2] / 0x39);
 
-                            ulong Mesh = (byte)((ShuffleBytes[n * 3] & 0xF) | ((ShuffleBytes[n * 3 + 1] & 0xF) << 4));
-                            ulong ValidChecksum = (((Mesh * 0x1F7047DD) >> 0x20) + ((Mesh - ((Mesh * 0x1F7047DD) >> 0x20)) / 2)) >> 5;
+                            ulong Mesh =
+                              (byte)(
+                                 (ShuffleBytes[n * 3 + 0] & 0xF) |
+                                ((ShuffleBytes[n * 3 + 1] & 0xF) << 4)
+                              );
+                            ulong ValidChecksum = (
+                                       ((Mesh * 0x1F7047DD) >> 0x20) +
+                              ((Mesh - ((Mesh * 0x1F7047DD) >> 0x20)) / 2)
+                            ) >> 5;
                             PassBytes[n * 5 + 4] |= (byte)((ValidChecksum & 0x7) << 3);
                         }
                         break;
@@ -349,251 +359,6 @@ namespace PokémonConquestPasswordGenerator
                     ValidChecksum2 += RawBytes[n] & 0x3F;
                 return ValidChecksum2 &= 0x3FF;
             }
-        }
-        public struct RadioButtonGroup
-        {
-            public RadioButton[] RadioButtons;
-
-            public int SelectedIndex
-            {
-                get
-                {
-                    for (int n = 0; n < this.RadioButtons.Length; n++)
-                        if (RadioButtons[n].Checked)
-                            return n;
-                    return -1;
-                }
-                set
-                {
-                    RadioButtons[value].Checked = true;
-                }
-            }
-
-            public RadioButtonGroup(RadioButton[] RadioButtons)
-            {
-                this.RadioButtons = RadioButtons;
-            }
-        }
-
-        public Form1()
-        {
-            NotAllowedPokémon.Sort();
-            List<string> PokémonNames = new List<string>(Enum.GetNames(typeof(Pokémon)));
-            for (int n = NotAllowedPokémon.Count - 1; n >= 0; n--)
-                PokémonNames.RemoveAt(NotAllowedPokémon[n]);
-            PokmonNames.Sort();
-
-            InitializeComponent();
-            RegionRadioButtons = new RadioButtonGroup(new RadioButton[] { radioButton1, radioButton2 });
-
-            comboBox2.Items.AddRange(PokémonNames.ToArray());
-        }
-
-        private void textBox1_TextChanged(object sender, EventArgs e)
-        {
-            button1.Enabled = textBox1.TextLength >= 8;
-        }
-        private void button1_Click(object sender, EventArgs e)
-        {
-            Password Password = new Password();
-            PasswordRegion PasswordRegion = (PasswordRegion)RegionRadioButtons.SelectedIndex;
-            string PassString = textBox1.Text;
-
-            // Try currently selected region
-            InvalidPasswordException PassException = new InvalidPasswordException();
-            try
-            {
-                Password = new Password(ref PassString, PasswordRegion);
-            }
-            catch (InvalidPasswordException Exception)
-            {
-                // Try autodetecting
-                if (TryAutoDetect(ref PassString, out PasswordRegion, out Password))
-                    RegionRadioButtons.SelectedIndex = (int)PasswordRegion;
-                else
-                {
-                    MessageBox.Show(Exception.Message, "Invalid password");
-                    return;
-                }
-            }
-            catch (Exception Exception)
-            {
-                MessageBox.Show(Exception.Message, "Unknown error");
-                return;
-            }
-
-            switch (Password.Mode)
-            {
-                case (PasswordMode.Pokémon):
-                    comboBox1.SelectedIndex = (int)Password.Mode;
-
-                    comboBox3.Visible = false;
-                    comboBox3.Enabled = false;
-
-                    label3.Enabled = true;
-                    numericUpDown1.Enabled = true;
-                    label3.Visible = true;
-                    numericUpDown1.Value = Password.Flag;
-                    numericUpDown1.Visible = true;
-
-                    label2.Enabled = true;
-                    comboBox2.Enabled = true;
-                    label2.Visible = true;
-                    comboBox2.Visible = true;
-                    comboBox2.SelectedIndex = comboBox2.Items.IndexOf(Password.Pokémon.ToString());
-                    break;
-                case (PasswordMode.Event):
-                    comboBox1.SelectedIndex = (int)Password.Mode;
-
-                    label3.Visible = false;
-                    numericUpDown1.Visible = false;
-                    label3.Enabled = false;
-                    numericUpDown1.Enabled = false;
-
-                    label2.Visible = false;
-                    comboBox2.Visible = false;
-                    label2.Enabled = false;
-                    comboBox2.Enabled = false;
-
-                    comboBox3.Enabled = true;
-                    comboBox3.SelectedIndex = Password.Flag;
-                    comboBox3.Visible = true;
-                    break;
-                default:
-                    comboBox1.SelectedIndex = -1;
-
-                    label3.Visible = false;
-                    numericUpDown1.Visible = false;
-                    label3.Enabled = false;
-                    numericUpDown1.Enabled = false;
-
-                    label2.Visible = false;
-                    comboBox2.Visible = false;
-                    label2.Enabled = false;
-                    comboBox2.Enabled = false;
-
-                    comboBox3.Visible = false;
-                    comboBox3.Enabled = false;
-                    break;
-            }
-            textBox1.Text = PassString;
-            MessageBox.Show(textBox1.Text + " is a valid password!", "Password recognized");
-        }
-        private bool TryAutoDetect(ref string PassString, out PasswordRegion PasswordRegion, out Password Password)
-        {
-            string[] RegionNames = Enum.GetNames(typeof(PasswordRegion));
-            foreach (string RegionName in RegionNames)
-            {
-                PasswordRegion = (PasswordRegion)Enum.Parse(typeof(PasswordRegion), RegionName);
-
-                try
-                {
-                    Password = new Password(ref PassString, PasswordRegion);
-                    return true;
-                }
-                catch
-                {
-                }
-            }
-
-            PasswordRegion = new PasswordRegion();
-            Password = new Password();
-            return false;
-        }
-
-        private void comboBox1_SelectedIndexChanged(object sender, EventArgs e)
-        {
-            switch ((PasswordMode)comboBox1.SelectedIndex)
-            {
-                case PasswordMode.Pokémon:
-                    comboBox3.Visible = false;
-                    comboBox3.Enabled = false;
-
-                    label3.Enabled = true;
-                    numericUpDown1.Enabled = true;
-                    label3.Visible = true;
-                    numericUpDown1.Visible = true;
-
-                    label2.Enabled = true;
-                    comboBox2.Enabled = true;
-                    label2.Visible = true;
-                    comboBox2.Visible = true;
-                    break;
-                case PasswordMode.Event:
-                    label3.Visible = false;
-                    numericUpDown1.Visible = false;
-                    label3.Enabled = false;
-                    numericUpDown1.Enabled = false;
-
-                    label2.Visible = false;
-                    comboBox2.Visible = false;
-                    label2.Enabled = false;
-                    comboBox2.Enabled = false;
-
-                    comboBox3.Enabled = true;
-                    comboBox3.Visible = true;
-                    break;
-                default:
-                    label3.Visible = false;
-                    numericUpDown1.Visible = false;
-                    label3.Enabled = false;
-                    numericUpDown1.Enabled = false;
-
-                    label2.Visible = false;
-                    comboBox2.Visible = false;
-                    label2.Enabled = false;
-                    comboBox2.Enabled = false;
-
-                    comboBox3.Visible = false;
-                    comboBox3.Enabled = false;
-                    break;
-            }
-
-            CheckReady(null, null);
-        }
-        private void CheckReady(object sender, EventArgs e)
-        {
-            if (comboBox1.SelectedIndex == (int)PasswordMode.Pokémon)
-                button2.Enabled = Enum.IsDefined(typeof(Pokémon), comboBox2.Text);
-            else if (comboBox1.SelectedIndex == (int)PasswordMode.Event)
-                button2.Enabled = comboBox3.SelectedIndex != -1;
-            else
-                button2.Enabled = false;
-        }
-        private void button2_Click(object sender, EventArgs e)
-        {
-            Password Password = new Password();
-            Password.Mode = (PasswordMode)comboBox1.SelectedIndex;
-
-            switch (Password.Mode)
-            {
-                case PasswordMode.Pokémon:
-                    Password.Flag = (int)numericUpDown1.Value;
-                    Password.Pokémon = (Pokémon)Enum.Parse(typeof(Pokémon), comboBox2.Text);
-                    break;
-                case PasswordMode.Event:
-                    Password.Flag = comboBox3.SelectedIndex;
-                    break;
-            }
-            Password.ScramblePattern = Randomizer.Next(32);
-
-            textBox1.Text = Password.GetPassword((PasswordRegion)RegionRadioButtons.SelectedIndex);
-        }
-
-        private void TryPortPassword(object sender, EventArgs e)
-        {
-            try
-            {
-                // Try porting the current password
-                string PassString = textBox1.Text;
-                Password Password = new Password(ref PassString, CurrentRegion);
-                textBox1.Text = Password.GetPassword((PasswordRegion)RegionRadioButtons.SelectedIndex);
-            }
-            catch
-            {
-                // If it didn't work, do nothing
-            }
-            CurrentRegion = (PasswordRegion)RegionRadioButtons.SelectedIndex;
         }
     }
 }

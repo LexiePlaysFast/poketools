@@ -3,12 +3,14 @@
 // Download at https://web.archive.org/web/20190314144451/https://s4.filetrip.net/p/778/191815-PokemonConquestPasswordGenerator112.zip
 // See readme in Acknowledgements/PassConqueror-1.1.2-README
 
+import Foundation
+
 fileprivate let northAmericanPasswordCharacters: [Character] = Array(
   "RJ8XB2cCmkZnDVqExFgGHraK3LwMN1ApW5iPUQzuS4TtvYb6de9fhjsy7"
 )
 
 fileprivate let japanesePasswordCharacters: [Character] = Array(
-  "カイドタホ０トハミロオ２キセテナフヘマルメリレビエゼボクネガズサウヒノ６ニチ４ダケゴグバデコモヨ７ギ１ゲ９ヲ３ザ５ヤラブゾムアヂベ"
+  "カイドタホ０トハミロオ２キセテナフヘマルメリレビエゼボクネガズサウヒノ６ニチ４ダケゴグバデコモヨ７ギ１ゲ９ヲ３ザ５ヤラブゾム８アヂベ"
 )
 
 fileprivate let northAmericanScramblePatterns: [Int] = [
@@ -49,22 +51,21 @@ fileprivate func checksum(bytes: [UInt8]) -> Int {
   let digitMask:   UInt8 = 0x03F
   let checksumMask: Int  = 0x3FF
 
-  var checksum: Int = Int(bytes[5])
+  var checksum = Int(bytes[5])
 
-  for byte in bytes {
+  for byte in bytes[0..<5] {
     checksum += Int(byte & digitMask)
   }
 
   return checksum & checksumMask
 }
 
-fileprivate func applyChecksum(bytes: [UInt8]) -> [UInt8] {
+fileprivate func applyChecksum(to bytes: [UInt8]) -> [UInt8] {
   let checksum = checksum(bytes: bytes)
 
-  let indexRange: Range<[UInt8].Index> = 0..<6
   var bytes = bytes
 
-  for index in indexRange {
+  for index in 0..<5 {
     bytes[index] |= UInt8(((checksum >> (index * 2)) & 0x3) << 6)
   }
 
@@ -72,30 +73,42 @@ fileprivate func applyChecksum(bytes: [UInt8]) -> [UInt8] {
 }
 
 public func eeveePassword() -> String {
-  var string = ""
+  let eeveePasswordNA = "2rz3XFCKmR"
+  let eeveePasswordJP = "０エレフレ８カ０"
 
-  for flag in [UInt8(0x01)] {
-    for scramblePatternIndex in 0x00..<0x1F {
-      let password = PokémonConquestPassword(
+  var bestMatch = ""
+  var bestCount = 0
+
+  for flag in flagRange(given: .pokémon) {
+    for scramblePatternIndex in 0x00..<0x20 {
+      let passwordString = PokémonConquestPassword(
         mode: .pokémon,
         flag: flag,
         pokémon: .init(rawValue: 1)!,
         scramblePatternIndex: UInt8(scramblePatternIndex)
       )!
+        .description
 
-      string.append("\(password) ")
+      if passwordString == eeveePasswordJP {
+        return "match found: \(passwordString)"
+      } else {
+        let pref = passwordString.commonPrefix(with: eeveePasswordJP)
+
+        if pref.count > bestCount {
+          bestCount = pref.count
+          bestMatch = passwordString
+        }
+      }
     }
-
-    string.append("\n")
   }
 
-  return string
+  return "no match found, best: \(bestMatch) for \(eeveePasswordJP)"
 }
 
 struct PokémonConquestPassword: CustomStringConvertible {
 
   var description: String {
-    stringValue(region: .northAmerica)
+    stringValue(region: .japan)
   }
 
   enum Region {
@@ -168,14 +181,15 @@ struct PokémonConquestPassword: CustomStringConvertible {
 
     let digitMask: UInt8 = 0x3F
 
-    let rawBytes = self.rawBytes
+    let rawBytes = applyChecksum(to: self.rawBytes)
     var scrambledBytes = [UInt8](repeating: 0, count: 6)
     let scramblePattern = scramblePattern(rawBytes[2] & digitMask, region: region)
 
     let indexRange: Range<[UInt8].Index> = 0..<6
 
     for index in indexRange {
-      scrambledBytes[extractTargetIndex(scramblePattern, index: index)] = rawBytes[index] ^ UInt8(index)
+      let targetIndex = extractTargetIndex(scramblePattern, index: index)
+      scrambledBytes[targetIndex] = rawBytes[index] ^ UInt8(index)
     }
 
     return scrambledBytes
@@ -203,7 +217,7 @@ struct PokémonConquestPassword: CustomStringConvertible {
 
     for n in 0..<2 {
 
-      expandedBytes[n * 5]      =  scrambledBytes[n * 3 + 0] % 0x39
+      expandedBytes[n * 5 + 0]  =  scrambledBytes[n * 3 + 0] % 0x39
       expandedBytes[n * 5 + 3] |=  scrambledBytes[n * 3 + 0] / 0x39
       expandedBytes[n * 5 + 1]  =  scrambledBytes[n * 3 + 1] % 0x39
       expandedBytes[n * 5 + 3] |= (scrambledBytes[n * 3 + 1] / 0x39) << 3
@@ -214,7 +228,7 @@ struct PokémonConquestPassword: CustomStringConvertible {
          (scrambledBytes[n * 3 + 0] & 0xF)       |
         ((scrambledBytes[n * 3 + 1] & 0xF) << 4)
       )
-      let preMesh: Int = (mesh * 0x1F7047DD) >> 0x20
+      let preMesh = (mesh * 0x1F7047DD) >> 0x20
       let primaryChecksum: Int = ( preMesh + (mesh - preMesh) / 2 ) >> 5;
 
       expandedBytes[n * 5 + 4] |= UInt8((primaryChecksum & 0x7) << 3);
