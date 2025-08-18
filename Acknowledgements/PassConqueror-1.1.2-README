@@ -1,0 +1,139 @@
+PassConqueror v1.1.2 - by Prof. 9
+
+This tool can analyze and generate Pokémon Conquest passwords.
+Requires .NET Framework 2.0.
+
+Take note, however. You can only enter up to 64 passwords; after that, no more
+passwords can be used. You can change which "password slot" the password goes
+into by changing the Flag Number. I recommend you keep track of which password
+slots you have used if you plan on making your own passwords.
+
+If you have an Action Replay DS-compatible cheat device, you can use the
+following cheat to reset all your password slots:
+
+::Reset Pokémon Passwords
+:::Clears all 64 slots so you can use any Pokémon password again
+920C4D82 00FF0200
+B20C4D80 00000000
+C0000000 0000001F
+00000008 00C800C8
+DC000000 00000004
+D2000000 00000000
+
+Note that passwords entered while the above cheat is active won't work. Turn the
+cheat off after saving to use passwords again. Also, the above cheat might not
+work on all devices. As an alternative, you can use this one:
+
+::Overwrite Password Slots
+:::You can only enter 1 password at a time
+520A8EC8 EBFE928F
+E20A8EC8 0000001C
+EA000009 EBFE928E
+EBFE92AC E1A01007
+E3A02000 EBFE83C2
+EA00003B 00000000
+020A8F2C E1A00000
+020A8F90 EAFFFFCD
+D2000000 00000000
+
+While this cheat is active, you can re-use any password as much as you'd like.
+
+Of the 200 Pokémon available in Conquest, 62 cannot be obtained through the use
+of passwords. They are listed below.
+
+When you boot up the program, you might notice that you can choose from Pokémon
+Password or Event Password. Pokémon Passwords will function like any other
+password you can find on the net. Event Passwords on the other hand, will unlock
+the Wi-Fi downloadable events. Some unlock postgame Special Episodes, some
+trigger special events when certain in-game conditions are met.
+
+CHANGELOG:
+v1.1.2 - 30 March 2014
+- Fixed randomization (clicking To Data now selects a random scramble pattern).
+- Compiled with .NET Framework 2.0 instead of 4.0.
+
+v1.1.1 - 16 July 2012
+- Added auto-correct for Japanese characters.
+- After clicking "To Data", the password in the text box will update if it was
+  auto-corrected.
+- Changed names of events.
+
+v1.1 - 29 June 2012
+- Support for Japanese passwords!
+- Changing the region while a valid password is in the password box will convert
+  it to its equivalent for the new region (without changing the scramble
+  pattern).
+- Now that Event Passwords are confirmed to unlock Wi-Fi events, their names
+  have been added.
+- Auto-corrects similar characters like 1, I, l.
+
+v1.0.1 - 25 June 2012
+- Fixed maximum selectable Event Password flag number (should have been 4, not
+  5).
+
+v1.0 - 22 June 2012
+- Initial release.
+
+Unavailable Pokémon:
+Aggron
+Alakazam
+Arceus
+Armaldo
+Articuno
+Chandelure
+Charizard
+Charmeleon
+Conkeldurr
+Dewott
+Dialga
+Dragonair
+Dragonite
+Dusknoir
+Emboar
+Empoleon
+Espeon
+Flareon
+Froslass
+Gallade
+Garchomp
+Gardevoir
+Gengar
+Gigalith
+Glaceon
+Gothitelle
+Groudon
+Grovyle
+Haxorus
+Hydreigon
+Infernape
+Jolteon
+Leafeon
+Machamp
+Metagross
+Mewtwo
+Mismagius
+Monferno
+Pignite
+Prinplup
+Raichu
+Rayquaza
+Registeel
+Reshiram
+Rhyperior
+Samurott
+Sceptile
+Scizor
+Serperior
+Servine
+Simipour
+Simisage
+Simisear
+Snorlax
+Spiritomb
+Steelix
+Terrakion
+Umbreon
+Vaporeon
+Volcarona
+Wigglytuff
+Zekrom

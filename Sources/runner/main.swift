@@ -4,6 +4,5 @@ print("PokéTools!")
 
 let gallery = ranseiGallery
 
-for pokémon in gallery.allPokémon {
-  print(pokémon)
-}
+print(passwordGeneratorDisclaimer)
+print(eeveePassword())
